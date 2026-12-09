@@ -55,7 +55,14 @@ Dibuat otomatis oleh `DatabaseSeeder`:
 
 ## API
 
-Base URL: **`http://localhost:8000/api`**
+Base URL:
+
+| Environment | URL                                                            |
+| ----------- | -------------------------------------------------------------- |
+| Lokal       | `http://localhost:8000/api`                                    |
+| Deployment  | `https://tech-test-adventure-travel-group-server.ansthsys.my.id/api` |
+
+Akun admin yang sama berlaku di deployment.
 
 ### Autentikasi
 
@@ -117,7 +124,7 @@ Order mengurangi stok product di dalam satu transaksi database. Item order menyi
 
 ## Koneksi Frontend
 
-- Base URL API untuk FE: `http://localhost:8000/api`
+- Base URL API untuk FE: `http://localhost:8000/api` (lokal) atau `https://tech-test-adventure-travel-group-server.ansthsys.my.id/api` (deployment)
 - CORS sudah terbuka untuk semua origin, tidak perlu konfigurasi tambahan.
 - Autentikasi memakai Bearer token (bukan cookie). Kirim header `Authorization: Bearer <token>` dan `Accept: application/json`.
 - `SANCTUM_STATEFUL_DOMAINS=` sudah ada di `.env.example` dan harus dibiarkan **tanpa nilai**. Tanpa baris ini, request dari `localhost:3000` dianggap request SPA berbasis cookie oleh Sanctum dan login gagal dengan **419 CSRF token mismatch**.

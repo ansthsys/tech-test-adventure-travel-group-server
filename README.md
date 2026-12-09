@@ -1,58 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Adventure Travel Group — Technical Test (Server)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+REST API untuk manajemen **Category**, **Product**, dan **Order** yang dibangun dengan Laravel 13 dan autentikasi token Laravel Sanctum.
 
-## About Laravel
+## Riwayat Pengembangan
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Commit    | Deskripsi                                                                                  |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `fd6375f` | Initial commit (skeleton Laravel 13 + Laravel Boost)                                       |
+| `4250709` | Install Sanctum dan endpoint login                                                         |
+| `e4f749b` | CRUD Category + seeder                                                                     |
+| `ce55666` | CRUD Product + seeder                                                                      |
+| `01563d7` | Refactor route menggunakan `apiResource`, penyesuaian validasi update category             |
+| `a855ed3` | Fitur Order (list, detail, store) dengan pengurangan stok dalam transaksi + `lockForUpdate` |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Kebutuhan
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+- PHP >= 8.3
+- Composer
+- SQLite (default) atau MySQL/PostgreSQL
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Setup
 
 ```bash
-composer require laravel/boost --dev
+# 1. Install dependency
+composer install
 
-php artisan boost:install
+# 2. Siapkan environment
+cp .env.example .env
+php artisan key:generate
+
+# 3. Buat database SQLite (lewati jika memakai MySQL/PostgreSQL, sesuaikan DB_* di .env)
+touch database/database.sqlite
+
+# 4. Migrasi + seed data awal (akun admin, category, product)
+php artisan migrate --seed
+
+# 5. Jalankan server
+php artisan serve
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Server berjalan di `http://localhost:8000`.
 
-## Contributing
+> Untuk reset data dari awal: `php artisan migrate:fresh --seed`
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Akun Admin
 
-## Code of Conduct
+Dibuat otomatis oleh `DatabaseSeeder`:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+| Field    | Value                  |
+| -------- | ---------------------- |
+| Name     | Super Admin            |
+| Email    | `superadmin@email.com` |
+| Password | `Superadmin123!`       |
 
-## Security Vulnerabilities
+## API
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Base URL: **`http://localhost:8000/api`**
 
-## License
+### Autentikasi
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Login untuk mendapatkan token:
+
+```bash
+curl -X POST http://localhost:8000/api/login \
+  -H "Accept: application/json" \
+  -H "Content-Type: application/json" \
+  -d '{"email":"superadmin@email.com","password":"Superadmin123!"}'
+```
+
+Response:
+
+```json
+{ "token": "1|xxxxxxxxxxxxxxxx" }
+```
+
+Gunakan token tersebut pada endpoint yang membutuhkan auth:
+
+```
+Authorization: Bearer <token>
+Accept: application/json
+```
+
+### Daftar Endpoint
+
+| Method      | Endpoint                | Auth | Keterangan                                                                  |
+| ----------- | ----------------------- | ---- | --------------------------------------------------------------------------- |
+| `POST`      | `/api/login`            | -    | Login admin, mengembalikan token                                            |
+| `GET`       | `/api/user`             | Ya   | Data user yang sedang login                                                 |
+| `GET`       | `/api/categories`       | -    | List category                                                               |
+| `GET`       | `/api/categories/{id}`  | -    | Detail category                                                             |
+| `POST`      | `/api/categories`       | Ya   | Buat category — body: `name`                                                |
+| `PUT/PATCH` | `/api/categories/{id}`  | Ya   | Update category — body: `name`                                              |
+| `DELETE`    | `/api/categories/{id}`  | Ya   | Hapus category                                                              |
+| `GET`       | `/api/products`         | -    | List product — query: `search` (nama), `filter` (category_id)               |
+| `GET`       | `/api/products/{id}`    | -    | Detail product                                                              |
+| `POST`      | `/api/products`         | Ya   | Buat product — body: `category_id`, `name`, `stock`, `price`, `description`, `image_url` |
+| `PUT/PATCH` | `/api/products/{id}`    | Ya   | Update product                                                              |
+| `DELETE`    | `/api/products/{id}`    | Ya   | Hapus product                                                               |
+| `GET`       | `/api/orders`           | Ya   | Riwayat order — query: `search` (customer_name), `startDate`, `endDate` (YYYY-MM-DD) |
+| `GET`       | `/api/orders/{id}`      | Ya   | Detail order                                                                |
+| `POST`      | `/api/orders`           | Ya   | Buat order                                                                  |
+
+Contoh body `POST /api/orders`:
+
+```json
+{
+  "customer_name": "Budi",
+  "items": [
+    { "product_id": 1, "quantity": 2 },
+    { "product_id": 5, "quantity": 1 }
+  ]
+}
+```
+
+Order mengurangi stok product di dalam satu transaksi database. Item order menyimpan snapshot data product (nama, kategori, harga, deskripsi, gambar) sehingga riwayat order tetap utuh walaupun product atau category diubah/dihapus.
+
+## Koneksi Frontend
+
+- Base URL API untuk FE: `http://localhost:8000/api`
+- CORS sudah terbuka untuk semua origin, tidak perlu konfigurasi tambahan.
+- Autentikasi memakai Bearer token (bukan cookie). Kirim header `Authorization: Bearer <token>` dan `Accept: application/json`.
+- `SANCTUM_STATEFUL_DOMAINS=` sudah ada di `.env.example` dan harus dibiarkan **tanpa nilai**. Tanpa baris ini, request dari `localhost:3000` dianggap request SPA berbasis cookie oleh Sanctum dan login gagal dengan **419 CSRF token mismatch**.
+
+## Penggunaan AI
+
+Lihat [AI_USAGE.md](AI_USAGE.md).

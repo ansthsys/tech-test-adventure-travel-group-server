@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ProductController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -12,3 +13,4 @@ Route::get('/user', function (Request $request) {
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 
 Route::resource('categories', CategoryController::class)->middlewareFor(['store', 'update', 'destroy'], 'auth:sanctum');
+Route::apiResource('products', ProductController::class)->middlewareFor(['store', 'update', 'destroy'], 'auth:sanctum');

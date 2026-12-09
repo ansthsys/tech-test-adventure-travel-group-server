@@ -12,5 +12,5 @@ Route::get('/user', function (Request $request) {
 
 Route::post('/login', [AuthController::class, 'login'])->name('login');
 
-Route::resource('categories', CategoryController::class)->middlewareFor(['store', 'update', 'destroy'], 'auth:sanctum');
+Route::apiResource('categories', CategoryController::class)->middlewareFor(['store', 'update', 'destroy'], 'auth:sanctum');
 Route::apiResource('products', ProductController::class)->middlewareFor(['store', 'update', 'destroy'], 'auth:sanctum');

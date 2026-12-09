@@ -54,7 +54,7 @@ class CategoryController extends Controller
     public function update(UpdateCategoryRequest $request, Category $category)
     {
         $category->update([
-            "name" => $request->name
+            "name" => $request->name ?? $category->name
         ]);
 
         return response([

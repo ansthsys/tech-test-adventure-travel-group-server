@@ -23,7 +23,7 @@ class UpdateCategoryRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "name" => ["required", "alpha:ascii", "max:50"]
+            "name" => ["alpha:ascii", "max:50"]
         ];
     }
 }

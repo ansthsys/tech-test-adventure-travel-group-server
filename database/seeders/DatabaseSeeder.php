@@ -20,5 +20,9 @@ class DatabaseSeeder extends Seeder
             'email' => 'superadmin@email.com',
             'password' => 'Superadmin123!'
         ]);
+
+        $this->call([
+            CategorySeeder::class,
+        ]);
     }
 }

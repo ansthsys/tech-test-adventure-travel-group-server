@@ -144,7 +144,7 @@ class OrderController extends Controller
     {
         return response([
             "message" => "Get order",
-            "data" => $order
+            "data" => $order->load('items')
         ], 200);
     }
 

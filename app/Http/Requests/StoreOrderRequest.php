@@ -23,7 +23,7 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            "customer_name" => ["required", "alpha:ascii", "max:75"],
+            "customer_name" => ["required", "string", "max:75"],
             "items" => ["array", "min:1"],
             "items.*.product_id" => ["required", "exists:products,id"],
             "items.*.quantity" => ["required", "numeric:strict", "min:1"],

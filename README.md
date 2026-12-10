@@ -73,6 +73,8 @@ Base URL:
 | Lokal       | `http://localhost:8000/api`                                    |
 | Deployment  | `https://tech-test-adventure-travel-group-server.ansthsys.my.id/api` |
 
+Frontend deployment: https://tech-test-adventure-travel-group-cl-woad.vercel.app
+
 Akun admin yang sama berlaku di deployment.
 
 ### Autentikasi

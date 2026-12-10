@@ -1,6 +1,14 @@
 # Adventure Travel Group — Technical Test (Server)
 
-REST API untuk manajemen **Category**, **Product**, dan **Order** yang dibangun dengan Laravel 13 dan autentikasi token Laravel Sanctum.
+REST API **MiniShop** untuk manajemen **Category**, **Product**, dan **Order** yang dibangun dengan Laravel 13 dan autentikasi token Laravel Sanctum. Frontend ada di repository [tech-test-adventure-travel-group-client](https://github.com/ansthsys/tech-test-adventure-travel-group-client).
+
+## Tech Stack
+
+| Teknologi | Alasan |
+| --- | --- |
+| Laravel 13 (PHP 8.3) | Sesuai requirement; Form Request, Eloquent, dan transaksi database memudahkan validasi dan pengurangan stok yang aman |
+| Laravel Sanctum | Autentikasi token sederhana untuk admin tanpa perlu OAuth |
+| SQLite (default) | Tanpa setup server database sehingga mudah dijalankan lokal; bisa diganti MySQL/PostgreSQL lewat `.env` |
 
 ## Riwayat Pengembangan
 
@@ -12,6 +20,9 @@ REST API untuk manajemen **Category**, **Product**, dan **Order** yang dibangun 
 | `ce55666` | CRUD Product + seeder                                                                      |
 | `01563d7` | Refactor route menggunakan `apiResource`, penyesuaian validasi update category             |
 | `a855ed3` | Fitur Order (list, detail, store) dengan pengurangan stok dalam transaksi + `lockForUpdate` |
+| `e83b5d6` | Response detail order menyertakan relasi items                                             |
+| `e62196b` | `POST /orders` tidak lagi memerlukan login agar pembeli bisa checkout                      |
+| `c3e93df` | Validasi `customer_name` mengizinkan spasi                                                 |
 
 ## Kebutuhan
 
@@ -106,13 +117,13 @@ Accept: application/json
 | `DELETE`    | `/api/products/{id}`    | Ya   | Hapus product                                                               |
 | `GET`       | `/api/orders`           | Ya   | Riwayat order — query: `search` (customer_name), `startDate`, `endDate` (YYYY-MM-DD) |
 | `GET`       | `/api/orders/{id}`      | Ya   | Detail order                                                                |
-| `POST`      | `/api/orders`           | Ya   | Buat order                                                                  |
+| `POST`      | `/api/orders`           | -    | Buat order (checkout)                                                       |
 
 Contoh body `POST /api/orders`:
 
 ```json
 {
-  "customer_name": "Budi",
+  "customer_name": "Budi Santoso",
   "items": [
     { "product_id": 1, "quantity": 2 },
     { "product_id": 5, "quantity": 1 }
@@ -122,12 +133,18 @@ Contoh body `POST /api/orders`:
 
 Order mengurangi stok product di dalam satu transaksi database. Item order menyimpan snapshot data product (nama, kategori, harga, deskripsi, gambar) sehingga riwayat order tetap utuh walaupun product atau category diubah/dihapus.
 
+Response `201` berisi order beserta `items`. Jika stok tidak cukup, response `400` dengan `{ "message": "Item out of stock" }`. Error validasi menggunakan format standar Laravel (`422` dengan `message` dan `errors` per field).
+
 ## Koneksi Frontend
 
 - Base URL API untuk FE: `http://localhost:8000/api` (lokal) atau `https://tech-test-adventure-travel-group-server.ansthsys.my.id/api` (deployment)
 - CORS sudah terbuka untuk semua origin, tidak perlu konfigurasi tambahan.
 - Autentikasi memakai Bearer token (bukan cookie). Kirim header `Authorization: Bearer <token>` dan `Accept: application/json`.
 - `SANCTUM_STATEFUL_DOMAINS=` sudah ada di `.env.example` dan harus dibiarkan **tanpa nilai**. Tanpa baris ini, request dari `localhost:3000` dianggap request SPA berbasis cookie oleh Sanctum dan login gagal dengan **419 CSRF token mismatch**.
+
+## Known Limitations
+
+Tidak ada; seluruh requirement backend sudah terpenuhi.
 
 ## Penggunaan AI
 

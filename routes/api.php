@@ -15,4 +15,4 @@ Route::post('/login', [AuthController::class, 'login'])->name('login');
 
 Route::apiResource('categories', CategoryController::class)->middlewareFor(['store', 'update', 'destroy'], 'auth:sanctum');
 Route::apiResource('products', ProductController::class)->middlewareFor(['store', 'update', 'destroy'], 'auth:sanctum');
-Route::apiResource('orders', OrderController::class)->except(['update', 'destroy'])->middleware(['auth:sanctum']);
+Route::apiResource('orders', OrderController::class)->except(['update', 'destroy'])->middlewareFor(['index', 'show'], 'auth:sanctum');
